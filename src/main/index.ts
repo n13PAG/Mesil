@@ -57,6 +57,22 @@ app.whenReady().then(() => {
     const db = openDatabase();
     runMigration(db);
 
+    ipcMain.handle('window:set-always-on-top', (event, enabled: unknown) => {
+        if (typeof enabled !== 'boolean') return false;
+
+        // find the window that sent this request
+        const window = BrowserWindow.fromWebContents(event.sender);
+        if (!window) return false;
+
+        window.setAlwaysOnTop(enabled);
+        return window.isAlwaysOnTop();
+    });
+
+    ipcMain.handle('window:get-always-on-top', (event) => {
+        const window = BrowserWindow.fromWebContents(event.sender);
+        return window?.isAlwaysOnTop() ?? false;
+    });
+
     createWindow();
 
     app.on('activate', function () {
